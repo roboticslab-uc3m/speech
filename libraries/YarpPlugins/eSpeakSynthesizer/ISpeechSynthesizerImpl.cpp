@@ -158,6 +158,24 @@ yarp::dev::ReturnValue eSpeakSynthesizer::getVoice(std::string & voice_name)
 
 // -----------------------------------------------------------------------------
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0) || defined(YARP_NEXT)
+yarp::dev::ReturnValue eSpeakSynthesizer::getAvailableVoices(yarp::sig::VectorOfString & available_voices)
+{
+    available_voices.clear();
+
+    const auto ** voices = espeak_ListVoices(nullptr);
+
+    for (int i = 0; voices[i] != nullptr; ++i)
+    {
+        available_voices.push_back(voices[i]->name);
+    }
+
+    return yarp::dev::ReturnValue_ok;
+}
+#endif
+
+// -----------------------------------------------------------------------------
+
 yarp::dev::ReturnValue eSpeakSynthesizer::setSpeed(double speed)
 {
     if (!isVoiceSet)

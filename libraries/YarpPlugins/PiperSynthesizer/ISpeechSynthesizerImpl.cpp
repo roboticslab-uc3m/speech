@@ -112,6 +112,22 @@ yarp::dev::ReturnValue PiperSynthesizer::getVoice(std::string & voice_name)
 
 // -----------------------------------------------------------------------------
 
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0) || defined(YARP_NEXT)
+yarp::dev::ReturnValue PiperSynthesizer::getAvailableVoices(yarp::sig::VectorOfString & available_voices)
+{
+    available_voices.clear();
+
+    for (const auto & [name, entry] : storage)
+    {
+        available_voices.push_back(entry.code + '-' + entry.language + '-' + entry.dataset);
+    }
+
+    return yarp::dev::ReturnValue_ok;
+}
+#endif
+
+// -----------------------------------------------------------------------------
+
 yarp::dev::ReturnValue PiperSynthesizer::setSpeed(double speed)
 {
     if (synth)

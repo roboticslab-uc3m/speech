@@ -37,6 +37,10 @@ if not synthesizer:
     print('Unable to get ISpeechSynthesizer interface')
     raise SystemExit
 
+if hasattr(yarp.ISpeechSynthesizer, 'getAvailableVoices'): # YARP 4.1+
+    # TODO: not ready yet, yarp::sig::VectorOfString must be conveniently exposed by SWIG first
+    pass
+
 language = yarp.SVector(1)
 
 if not synthesizer.getLanguage(language):

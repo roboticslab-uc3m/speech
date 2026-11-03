@@ -5,6 +5,8 @@
  * @defgroup speechSynthesizerClientExample speechSynthesizerClientExample
  */
 
+ #include <yarp/conf/version.h>
+
 #include <yarp/os/LogStream.h>
 #include <yarp/os/Network.h>
 #include <yarp/os/Property.h>
@@ -52,6 +54,18 @@ int main(int argc, char * argv[])
         yError() << "Failed to view ISpeechSynthesizer interface";
         return 1;
     }
+
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0) || defined(YARP_NEXT)
+    if (yarp::sig::VectorOfString available_voices; !synthesizer->getAvailableVoices(available_voices))
+    {
+        yError() << "Failed to get available voices";
+        return 1;
+    }
+    else
+    {
+        yInfo() << "Available voices:" << available_voices.toString();
+    }
+#endif
 
     if (std::string language; !synthesizer->getLanguage(language))
     {
