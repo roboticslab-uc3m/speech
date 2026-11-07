@@ -38,8 +38,13 @@ if not synthesizer:
     raise SystemExit
 
 if hasattr(yarp.ISpeechSynthesizer, 'getAvailableVoices'): # YARP 4.1+
-    # TODO: not ready yet, yarp::sig::VectorOfString must be conveniently exposed by SWIG first
-    pass
+    voices = yarp.VectorString() # TODO: use this naming pattern everywhere
+
+    if not synthesizer.getAvailableVoices(voices):
+        print("Failed to get available voices")
+        raise SystemExit
+
+    print("Available voices:", voices.toString())
 
 language = yarp.SVector(1)
 
