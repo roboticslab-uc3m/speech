@@ -55,7 +55,7 @@ int main(int argc, char * argv[])
         return 1;
     }
 
-#if YARP_VERSION_COMPARE(>=, 4, 1, 0) || defined(YARP_NEXT)
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
     if (yarp::sig::VectorOfString available_voices; !synthesizer->getAvailableVoices(available_voices))
     {
         yError() << "Failed to get available voices";

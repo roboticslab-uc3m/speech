@@ -35,7 +35,7 @@ protected:
     yarp::dev::PolyDriver synthesizerDevice;
     yarp::dev::ISpeechSynthesizer * synthesizer;
 
-#if YARP_VERSION_COMPARE(>=, 4, 1, 0) || defined(YARP_NEXT)
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
     yarp::sig::VectorOfString voices;
 #endif
     std::string language, voice;
@@ -65,7 +65,7 @@ TEST_F(eSpeakSynthesizerTest, eSpeakSynthesizerGetters)
     ASSERT_TRUE(synthesizerDevice.open(options));
     ASSERT_TRUE(synthesizerDevice.view(synthesizer));
 
-#if YARP_VERSION_COMPARE(>=, 4, 1, 0) || defined(YARP_NEXT)
+#if YARP_VERSION_COMPARE(>=, 4, 1, 0)
     ASSERT_EQ(synthesizer->getAvailableVoices(voices), ok);
     ASSERT_GE(voices.size(), 1);
     ASSERT_TRUE(std::find(voices.begin(), voices.end(), "english") != voices.end());
