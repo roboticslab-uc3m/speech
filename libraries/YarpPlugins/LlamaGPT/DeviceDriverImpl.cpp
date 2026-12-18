@@ -114,6 +114,14 @@ bool LlamaGPT::open(yarp::os::Searchable & config)
         return false;
     }
 
+    batch = llama_batch_ext_init(ctx);
+
+    if (!batch)
+    {
+        yCError(LLAMA) << "Failed to create batch";
+        return false;
+    }
+
     llama_sampler_chain_add(smpl, llama_sampler_init_greedy());
 
     tmpl = llama_model_chat_template(model, nullptr);
@@ -132,6 +140,12 @@ bool LlamaGPT::open(yarp::os::Searchable & config)
 bool LlamaGPT::close()
 {
     bool ret = clear(false, false);
+
+    if (batch)
+    {
+        llama_batch_ext_free(batch);
+        batch = nullptr;
+    }
 
     if (smpl)
     {
