@@ -127,7 +127,7 @@ jobs:
 
     - name: Build llama.cpp
       run: |
-        cmake -S .deps/llama.cpp -B .deps/llama.cpp/build -DLLAMA_CURL=OFF
+        cmake -S .deps/llama.cpp -B .deps/llama.cpp/build -DLLAMA_BUILD_COMMON=OFF -DLLAMA_BUILD_APP=OFF
         cmake --build .deps/llama.cpp/build
         cmake --install .deps/llama.cpp/build
 

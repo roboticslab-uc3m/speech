@@ -46,6 +46,7 @@ private:
     llama_model * model {nullptr};
     llama_context * ctx {nullptr};
     llama_sampler * smpl {nullptr};
+    llama_batch_ext * batch {nullptr};
     const char * tmpl {nullptr};
 
     std::vector<llama_chat_message> messages;

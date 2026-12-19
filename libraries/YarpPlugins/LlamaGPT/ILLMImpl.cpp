@@ -45,6 +45,21 @@ namespace
     }
 
     std::regex re("\\\\boxed\\{([^}]+)\\}");
+
+    // fill the batch with tokens at consecutive positions starting from pos_0, output logits only for the last one
+    void batch_set_tokens(llama_batch_ext * batch, const llama_token * tokens, int32_t n_tokens, llama_pos pos_0)
+    {
+        llama_batch_ext_clear(batch);
+
+        for (int32_t i = 0; i < n_tokens; ++i)
+        {
+            const int32_t idx = llama_batch_ext_add_token(batch, 0, tokens[i]);
+            const llama_pos pos = pos_0 + i;
+            llama_batch_ext_set_pos(batch, idx, &pos);
+        }
+
+        llama_batch_ext_set_output_logits(batch, n_tokens - 1, true);
+    }
 }
 
 // ------------------- ILLM Related ------------------------------------
@@ -133,8 +148,9 @@ yarp::dev::ReturnValue LlamaGPT::ask(const std::string & question, yarp::dev::LL
         return yarp::dev::ReturnValue_error_method_failed;
     }
 
-    // prepare a batch for the prompt
-    llama_batch batch = llama_batch_get_one(prompt_tokens.data(), prompt_tokens.size());
+    // the tokens to evaluate next: the prompt, then the sampled token
+    const llama_token * tokens = prompt_tokens.data();
+    int n_tokens = prompt_tokens.size();
 
     llama_token new_token_id;
     std::string out;
@@ -148,14 +164,17 @@ yarp::dev::ReturnValue LlamaGPT::ask(const std::string & question, yarp::dev::LL
         int n_ctx = llama_n_ctx(ctx);
         int n_ctx_used = llama_memory_seq_pos_max(llama_get_memory(ctx), 0) + 1;
 
-        if (n_ctx_used + batch.n_tokens > n_ctx)
+        if (n_ctx_used + n_tokens > n_ctx)
         {
-            yCError(LLAMA) << "Context size exceeded: " << n_ctx_used + batch.n_tokens << " > " << n_ctx;
+            yCError(LLAMA) << "Context size exceeded: " << n_ctx_used + n_tokens << " > " << n_ctx;
             return yarp::dev::ReturnValue_error_method_failed;
         }
 
+        // positions continue from the memory
+        batch_set_tokens(batch, tokens, n_tokens, n_ctx_used);
+
         // evaluate the current batch with the transformer model
-        if (llama_decode(ctx, batch))
+        if (llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch) != 0)
         {
             yCError(LLAMA) << "Failed to call llama_decode()";
             return yarp::dev::ReturnValue_error_method_failed;
@@ -188,7 +207,8 @@ yarp::dev::ReturnValue LlamaGPT::ask(const std::string & question, yarp::dev::LL
         }
 
         // prepare the next batch with the sampled token
-        batch = llama_batch_get_one(&new_token_id, 1);
+        tokens   = &new_token_id;
+        n_tokens = 1;
 
         n_decode++;
     }
@@ -258,10 +278,7 @@ yarp::dev::ReturnValue LlamaGPT::getConversation(std::vector<yarp::dev::LLM_Mess
 yarp::dev::ReturnValue LlamaGPT::deleteConversation()
 {
     yCInfo(LLAMA) << "Deleting conversation and prompt";
-
-    return clear(false)
-        ? yarp::dev::ReturnValue_ok
-        : yarp::dev::ReturnValue_error_method_failed;
+    return clear(false) ? yarp::dev::ReturnValue_ok : yarp::dev::ReturnValue_error_method_failed;
 }
 
 // -----------------------------------------------------------------------------
@@ -269,10 +286,7 @@ yarp::dev::ReturnValue LlamaGPT::deleteConversation()
 yarp::dev::ReturnValue LlamaGPT::refreshConversation()
 {
     yCInfo(LLAMA) << "Deleting conversation while keeping the prompt (if any)";
-
-    return clear(true)
-        ? yarp::dev::ReturnValue_ok
-        : yarp::dev::ReturnValue_error_method_failed;
+    return clear(true) ? yarp::dev::ReturnValue_ok : yarp::dev::ReturnValue_error_method_failed;
 }
 
 // -----------------------------------------------------------------------------
